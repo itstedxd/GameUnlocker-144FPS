@@ -1,0 +1,9 @@
+id=Game-Unlocker
+name=Game Unlocker 144 (Zygisk)
+version=v2.3.0-beta.5
+versionCode=234
+author=yadavnikhil03 @github (144 preset mod by itstedxd)
+description=Zygisk module for Magisk/KSU/APatch. Per-app device/GPU/CPU spoofing to unlock higher FPS. Ships the iQOO 15 (V2505A) profile routed for Valorant Mobile CN (com.tencent.tmgp.codev) to unlock 144 FPS.
+updateJson=https://raw.githubusercontent.com/itstedxd/GameUnlocker-144FPS/main/release.json
+support=https://github.com/itstedxd/GameUnlocker-144FPS/issues
+zygisk=true

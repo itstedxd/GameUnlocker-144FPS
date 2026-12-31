@@ -1,0 +1,34 @@
+{
+  "profile_name": "IQOO15_V2505A",
+  "profiles": {
+    "IQOO15_V2505A": {
+      "MANUFACTURER": "vivo",
+      "BRAND": "iQOO",
+      "BRAND_FOR_DEVICE": "iQOO",
+      "MODEL": "V2505A",
+      "DEVICE": "V2505A",
+      "PRODUCT": "V2505A",
+      "FINGERPRINT": "iQOO/V2505A/V2505A:16/BP2A.250905.001/10000000:user/release-keys",
+      "BOARD": "canoe",
+      "HARDWARE": "qcom",
+      "GL_VENDOR": "Qualcomm",
+      "GL_RENDERER": "Adreno (TM) 840",
+      "SOC_MODEL": "SM8850",
+      "SOC_MANUFACTURER": "Qualcomm",
+      "SOC_ID": "618",
+      "ANDROID_VERSION": "16",
+      "SECURITY_PATCH": "2026-09-05"
+    }
+  },
+  "routing_rules": [
+    {
+      "type": "exact",
+      "pattern": "com.tencent.tmgp.codev",
+      "profile": "IQOO15_V2505A",
+      "priority": 50
+    }
+  ],
+  "gpu_spoof": [
+    "com.tencent.tmgp.codev"
+  ]
+}

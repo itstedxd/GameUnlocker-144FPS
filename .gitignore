@@ -1,0 +1,31 @@
+# Build and packaging outputs
+/build/
+/build_*/
+/zygisk/
+/gu_controller_*
+/jq_*
+*.zip
+*.apk
+release_msg.txt
+release_notes.md
+
+# Secrets, keys, tokens, and runtime logs
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+auth_token
+local.properties
+logs/
+*.log
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

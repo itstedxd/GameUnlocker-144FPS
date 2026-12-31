@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Game Unlocker</title>
+  <script>
+    // Runs before the first paint so a dark theme does not flash white.
+    (function () {
+      var saved = localStorage.getItem('gu_theme');
+      var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#games">Games</a>
+    <a href="#phones">Phones</a>
+    <a href="#settings">Settings</a>
+  </nav>
+
+  <main>
+    <section class="page" id="games">
+      <header class="page-head">
+        <h1>Games</h1>
+        <button type="button" class="button" data-add-game>Add a game</button>
+      </header>
+      <p><span id="device"></span> Tap a game to change what it sees.</p>
+      <input class="search" id="games-search" type="search" placeholder="Search your games"
+        aria-label="Search your games" autocomplete="off" hidden>
+      <div id="games-list"><p class="empty">Loading your games…</p></div>
+    </section>
+
+    <section class="page" id="phones" hidden>
+      <header class="page-head">
+        <h1>Phones</h1>
+        <button type="button" class="button" id="new-phone">New phone</button>
+      </header>
+      <p>These are the phones your games can see. Tap one for its details.</p>
+      <ul class="phone-shelf" id="phones-list"></ul>
+      <button type="button" class="button quiet" id="update-phones">Check for new phones</button>
+    </section>
+
+    <section class="page" id="settings" hidden>
+      <header class="page-head"><h1>Settings</h1></header>
+      <ul class="rows">
+        <li><button type="button" class="row" id="open-left-alone">
+          <span class="row-text"><strong>Apps to leave alone</strong><small id="left-alone-note"></small></span>
+        </button></li>
+        <li><button type="button" class="row" id="back-up">
+          <span class="row-text"><strong>Back up</strong><small>Save your games and phones to a file</small></span>
+        </button></li>
+        <li><button type="button" class="row" id="restore">
+          <span class="row-text"><strong>Restore</strong><small>Load a file you backed up earlier</small></span>
+        </button></li>
+        <li><a class="row" href="#log">
+          <span class="row-text"><strong>Log</strong><small>See what the module did, or save it for a bug report</small></span>
+        </a></li>
+      </ul>
+      <input id="restore-file" type="file" accept=".json,application/json" hidden>
+      <form id="theme">
+        <fieldset>
+          <legend>Appearance</legend>
+          <div class="segments">
+            <label><input type="radio" name="theme" value="system"><span>Like my phone</span></label>
+            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="page" id="log" hidden>
+      <header class="page-head">
+        <h1>Log</h1>
+        <a class="button quiet" href="#settings">Back to settings</a>
+      </header>
+      <p id="service-status">Reading the log…</p>
+      <form id="log-controls">
+        <fieldset>
+          <legend>Show</legend>
+          <div class="segments">
+            <label><input type="radio" name="source" value="session" checked><span>Module</span></label>
+            <label><input type="radio" name="source" value="logcat"><span>Games</span></label>
+            <label><input type="radio" name="source" value="crashes"><span>Crashes</span></label>
+            <label><input type="radio" name="source" value="prev"><span>Last restart</span></label>
+          </div>
+        </fieldset>
+        <input class="search" name="filter" type="search" placeholder="Search the log" aria-label="Search the log"
+          autocomplete="off">
+      </form>
+      <div id="log-lines" tabindex="0" role="log" aria-label="Log lines"></div>
+      <div class="actions">
+        <button type="button" class="button quiet danger-text" data-log="clear">Clear</button>
+        <button type="button" class="button quiet" data-log="copy">Copy</button>
+        <button type="button" class="button quiet" data-log="save">Save</button>
+        <button type="button" class="button" data-log="refresh">Refresh</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="game-dialog" aria-label="Game"></dialog>
+  <dialog id="phone-dialog" aria-label="Phone"></dialog>
+  <dialog id="left-alone-dialog" aria-label="Apps to leave alone"></dialog>
+  <dialog id="ask" aria-label="Please confirm"></dialog>
+  <div id="toast" role="status"></div>
+  <script>
+    // Written for old WebViews, which cannot run the modules above and would show "Loading" forever.
+    if (!window.CSS || !CSS.supports || !CSS.supports('aspect-ratio', '1')) {
+      document.querySelector('#games-list p').textContent =
+        'Android System WebView is too old for this page. Update it in the Play Store, then open this page again.';
+    }
+  </script>
+</body>
+</html>

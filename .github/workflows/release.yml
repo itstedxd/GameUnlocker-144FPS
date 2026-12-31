@@ -1,0 +1,62 @@
+name: Release
+
+# Builds the chosen branch and saves it as a draft release. Test that ZIP on a phone,
+# publish the draft on GitHub, then merge to main so root managers offer the update.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  draft:
+    name: Save draft release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: GameUnlocker
+          path: dist
+
+      - name: Check version
+        run: |
+          version=$(sed -n 's/^version=//p' module.prop)
+          code=$(sed -n 's/^versionCode=//p' module.prop)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+          if [ "$(gh release view "$version" --json isDraft --jq .isDraft 2> /dev/null)" = false ]; then
+            echo "::error::$version is already public. Raise the version in module.prop and release.json"
+            exit 1
+          fi
+          for tag in $(git tag --list 'v*'); do
+            released=$(git show "$tag:module.prop" | tr -d '\r' | sed -n 's/^versionCode=//p')
+            if [ "$code" -le "${released:-0}" ]; then
+              echo "::error::versionCode $code must be higher than $released from $tag"
+              exit 1
+            fi
+          done
+
+      - name: Save draft
+        run: |
+          awk '/^## / { if (found) exit; found = 1; next } found' changelog.md > notes.md
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+
+          # A draft from an earlier run is replaced by this build.
+          gh release delete "$VERSION" --yes 2> /dev/null || true
+          gh release create "$VERSION" dist/* --draft "${prerelease[@]}" \
+            --target "$GITHUB_SHA" --title "GameUnlocker $VERSION" --notes-file notes.md
+          echo "Draft saved. Test it on a phone, publish it, then merge to main." >> "$GITHUB_STEP_SUMMARY"
